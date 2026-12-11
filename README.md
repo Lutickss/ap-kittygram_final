@@ -16,6 +16,10 @@ docker compose up -d --build
 выполняются при запуске backend. Проверка: `docker compose ps`, затем
 `docker compose exec backend python manage.py test`.
 
+Проверено локально: тест Django (1/1), тест React (1/1), тесты доступности
+Taski и Kittygram (5/5), маршруты API и статики. Файл в томе `media`
+сохранился после перезапуска backend и gateway.
+
 ## Публикация образов
 
 Workflow `.github/workflows/main.yml` проверяет Django и React, собирает
