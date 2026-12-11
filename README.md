@@ -1,7 +1,31 @@
 # Финальный проект: Kittygram в контейнерах
 
-Это стартовый репозиторий, а не готовое решение. Настройте Dockerfile бэкенда,
-Nginx, базу данных, volumes, Compose и GitHub Actions по заданию курса.
+Kittygram запускается в Docker Compose с PostgreSQL, Django, React и Nginx.
+Данные PostgreSQL, статика и загруженные изображения хранятся в отдельных
+именованных томах.
+
+## Локальный запуск
+
+```bash
+cp .env.example .env
+# Замените POSTGRES_PASSWORD и DJANGO_SECRET_KEY случайными значениями.
+docker compose up -d --build
+```
+
+Приложение доступно на `http://localhost:8001/`. Миграции и `collectstatic`
+выполняются при запуске backend. Проверка: `docker compose ps`, затем
+`docker compose exec backend python manage.py test`.
+
+## Публикация образов
+
+Workflow `.github/workflows/main.yml` проверяет Django и React, собирает
+backend, frontend и gateway. Для публикации после push в `main` задайте в
+GitHub Actions secrets `DOCKERHUB_USERNAME` и `DOCKERHUB_TOKEN` (access token
+Docker Hub). Если secrets не заданы, сборка проходит без публикации.
+
+После публикации запустите `docker compose -f docker-compose.production.yml
+pull` и `docker compose -f docker-compose.production.yml up -d`. Для
+production Compose используется тот же `.env`; не добавляйте его в Git.
 
 ## Новый формат задания
 
