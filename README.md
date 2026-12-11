@@ -23,9 +23,10 @@ backend, frontend и gateway. Для публикации после push в `ma
 GitHub Actions secrets `DOCKERHUB_USERNAME` и `DOCKERHUB_TOKEN` (access token
 Docker Hub). Если secrets не заданы, сборка проходит без публикации.
 
-После публикации запустите `docker compose -f docker-compose.production.yml
-pull` и `docker compose -f docker-compose.production.yml up -d`. Для
-production Compose используется тот же `.env`; не добавляйте его в Git.
+После публикации укажите `DOCKERHUB_USERNAME` в `.env`, затем запустите
+`docker compose -f docker-compose.production.yml pull` и
+`docker compose -f docker-compose.production.yml up -d`. Для production
+Compose используется тот же `.env`; не добавляйте его в Git.
 
 ## Новый формат задания
 

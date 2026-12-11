@@ -1,0 +1,45 @@
+volumes:
+  pg_data:
+  static:
+  media:
+
+services:
+  db:
+    image: postgres:13
+    env_file: .env
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: ${DOCKERHUB_USERNAME:?Set your Docker Hub username}/kittygram_backend:latest
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - static:/backend_static
+      - media:/app/media
+
+  frontend:
+    image: ${DOCKERHUB_USERNAME:?Set your Docker Hub username}/kittygram_frontend:latest
+    volumes:
+      - static:/staticfiles
+    command: sh -c 'cp -r /app/build/. /staticfiles/'
+
+  gateway:
+    image: ${DOCKERHUB_USERNAME:?Set your Docker Hub username}/kittygram_gateway:latest
+    depends_on:
+      backend:
+        condition: service_started
+      frontend:
+        condition: service_completed_successfully
+    ports:
+      - '127.0.0.1:8001:80'
+    volumes:
+      - static:/staticfiles:ro
+      - media:/media:ro
